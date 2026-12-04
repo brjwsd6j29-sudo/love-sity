@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>My Music Player</title>
 
 <style>
@@ -14,54 +15,78 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background: linear-gradient(135deg, #101020, #252550);
-    color: white;
-    font-family: Arial, sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
+    background: linear-gradient(135deg, #090919, #251b50);
+    font-family: Arial, sans-serif;
+    color: white;
 }
 
 .player {
     width: 90%;
     max-width: 400px;
     padding: 30px;
-    border-radius: 25px;
-    background: #19192e;
     text-align: center;
-    box-shadow: 0 10px 40px #0008;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 25px;
+    box-shadow: 0 15px 50px #0008;
 }
 
 h1 {
-    margin-bottom: 10px;
+    font-size: 28px;
 }
 
 .disc {
-    font-size: 90px;
+    font-size: 100px;
     margin: 25px;
+    animation: rotate 5s linear infinite;
+    animation-play-state: paused;
+}
+
+.disc.playing {
+    animation-play-state: running;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 button {
     width: 100%;
     padding: 15px;
-    margin: 8px 0;
+    margin: 7px 0;
     border: none;
     border-radius: 12px;
-    background: #7555ff;
+    background: #7655ff;
     color: white;
     font-size: 17px;
+    font-weight: bold;
     cursor: pointer;
     transition: 0.2s;
 }
 
 button:hover {
-    background: #987fff;
+    background: #967cff;
     transform: scale(1.03);
 }
 
+.volume {
+    width: 100%;
+    margin-top: 20px;
+    accent-color: #967cff;
+}
+
 #status {
-    color: #aaa;
-    margin-top: 15px;
+    color: #c7baff;
+    margin-top: 20px;
+}
+
+.small {
+    color: #999;
+    font-size: 13px;
 }
 </style>
 </head>
@@ -69,69 +94,86 @@ button:hover {
 <body>
 
 <div class="player">
-    <h1>🎵 My Music</h1>
 
-    <div class="disc">💿</div>
+    <h1>🎵 MY MUSIC</h1>
 
-    <p>Выбери кнопку для музыки</p>
+    <div class="disc" id="disc">💿</div>
 
-    <audio id="music"></audio>
+    <p>Мой музыкальный плеер</p>
 
-    <button onclick="playMusic('music.mp3')">
-        ▶ Играть музыку
+    <!-- Видео скрыто, но звук работает -->
+    <video id="music" playsinline preload="metadata">
+        <source src="video.mp4" type="video/mp4">
+    </video>
+
+    <button onclick="playMusic()">
+        ▶ ИГРАТЬ
     </button>
 
     <button onclick="pauseMusic()">
-        ⏸ Пауза
+        ⏸ ПАУЗА
     </button>
 
     <button onclick="stopMusic()">
-        ⏹ Остановить
+        ⏹ ОСТАНОВИТЬ
     </button>
 
-    <button onclick="setVolume(0.3)">
-        🔉 Тихо
-    </button>
+    <p>🔊 Громкость</p>
 
-    <button onclick="setVolume(1)">
-        🔊 Громко
-    </button>
+    <input
+        class="volume"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value="1"
+        oninput="changeVolume(this.value)"
+    >
 
-    <p id="status">Музыка остановлена</p>
+    <p id="status">⏹ Музыка остановлена</p>
+
+    <p class="small">Enjoy the music ❤️</p>
+
 </div>
 
 <script>
 const music = document.getElementById("music");
+const disc = document.getElementById("disc");
 const statusText = document.getElementById("status");
 
-function playMusic(file) {
-    if (music.src !== new URL(file, location.href).href) {
-        music.src = file;
-    }
-
+function playMusic() {
     music.play()
         .then(() => {
             statusText.textContent = "🎶 Музыка играет";
+            disc.classList.add("playing");
         })
         .catch(() => {
-            statusText.textContent = "Ошибка загрузки MP3";
+            statusText.textContent = "❌ Ошибка загрузки видео";
         });
 }
 
 function pauseMusic() {
     music.pause();
-    statusText.textContent = "⏸ Пауза";
+    statusText.textContent = "⏸ Музыка на паузе";
+    disc.classList.remove("playing");
 }
 
 function stopMusic() {
     music.pause();
     music.currentTime = 0;
+
     statusText.textContent = "⏹ Музыка остановлена";
+    disc.classList.remove("playing");
 }
 
-function setVolume(value) {
-    music.volume = value;
+function changeVolume(value) {
+    music.volume = Number(value);
 }
+
+music.addEventListener("ended", () => {
+    statusText.textContent = "🎵 Музыка закончилась";
+    disc.classList.remove("playing");
+});
 </script>
 
 </body>
